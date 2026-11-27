@@ -215,20 +215,25 @@
   function usos(p) { return p.usos ? '<ul class="usos" aria-label="Ideal para">' + p.usos.map(function (u) { return "<li>" + u + "</li>"; }).join("") + "</ul>" : ""; }
   function cartao(p, i) {
     var url = paginaProjeto(p);
-    return '<article class="project-card" data-reveal style="--d:' + ((i || 0) % 3 * 0.12) + 's">' +
-      '<a class="project-link" href="' + url + '" aria-label="Ver o projeto ' + p.nome + '"></a>' +
-      '<figure class="figure">' + img(p.img, p.alt, p.foco, "(max-width: 640px) 100vw, (max-width: 980px) 50vw, 380px") +
-        (p.img ? '<figcaption>Imagem ilustrativa</figcaption>' : '') + '<span class="card-tag">' + rotulo(p) + '</span></figure>' +
+    var mezanino = /mezanino/i.test(p.pavimentos);
+    var specs = [L.num(p.area) + " m²", p.quartos ? p.quartos + (p.quartos > 1 ? " quartos" : " quarto") : "Estúdio",
+      p.banheiros + (p.banheiros > 1 ? " banheiros" : " banheiro")];
+    if (/2 pavimentos/.test(p.pavimentos)) specs.push("2 pavimentos");
+    if (mezanino) specs.push("Mezanino");
+    if (p.vagas) specs.push(p.vagas + (p.vagas > 1 ? " vagas" : " vaga"));
+    return '<article class="project-card">' +
+      '<a class="project-link" href="' + url + '" aria-label="Ver o projeto ' + p.nome + ', ' + L.num(p.area) + ' m²"></a>' +
+      '<figure class="figure">' + img(p.img, p.alt, p.foco, "(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 400px") +
+        '<span class="card-tag">' + rotulo(p) + '</span>' +
+        '<ul class="card-specs">' + specs.map(function (t) { return "<li>" + t + "</li>"; }).join("") + '</ul></figure>' +
       '<div class="project-body">' +
-        '<h3>' + p.nome + '</h3><p class="project-frase">' + p.frase + '</p>' + usos(p) +
-        '<ul class="facts">' +
-          '<li>' + ICO.area + '<span><b>' + L.num(p.area) + '</b> m²</span></li>' +
-          '<li>' + ICO.quarto + '<span>' + quartosTxt(p) + '</span></li>' +
-          '<li>' + ICO.banho + '<span><b>' + p.banheiros + '</b> ' + (p.banheiros > 1 ? "banheiros" : "banheiro") + '</span></li>' +
-        '</ul>' +
-        '<div class="price-row"><div><span class="price-label">Chave na Mão a partir de</span><span class="price-value">' + L.brl(L.preco(p, "chave")) + '</span>' +
-        '<span class="price-sub">Estrutura a partir de ' + L.brl(L.preco(p, "estrutura")) + '</span></div>' +
-        '<span class="card-arrow" aria-hidden="true">' + SETA + '</span></div>' +
+        '<h3>' + p.nome + ' <span class="card-m2">' + L.num(p.area) + ' m²</span></h3>' +
+        '<p class="project-frase">' + p.frase + '</p>' + usos(p) +
+        '<div class="card-preco"><span class="price-label">Chave na Mão a partir de</span>' +
+          '<span class="price-value">' + L.brl(L.preco(p, "chave")) + '</span>' +
+          '<span class="price-sub">Casa Fechada a partir de ' + L.brl(L.preco(p, "fechada")) + '<br>Estrutura a partir de ' + L.brl(L.preco(p, "estrutura")) + '</span></div>' +
+        '<span class="btn btn-primary card-cta" aria-hidden="true">Ver modelo</span>' +
+        (p.img ? '<p class="card-nota">Imagem ilustrativa</p>' : '') +
       '</div></article>';
   }
 

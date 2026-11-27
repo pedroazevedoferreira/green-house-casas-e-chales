@@ -875,3 +875,34 @@ html.js .timeline[data-reveal]::before { transform: none; transition: none; }
 .usos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .usos li { font-size: .82rem; font-weight: 600; color: var(--floresta); background: #E6EBDD; border-radius: 999px; padding: 4px 10px; }
 .product-title .usos { margin-top: 4px; }
+
+/* ================= vitrine do catálogo (referência: lojas de kits) =================
+   Medidas sobre a foto, m² junto do nome, preço grande e botão largo. Filtros em linha no topo. */
+.project-card .figure { position: relative; }
+.card-specs {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 1;
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px;
+}
+.card-specs li {
+  font-size: .8rem; font-weight: 700; color: var(--offwhite);
+  background: rgba(16, 43, 51, .78); border-radius: 6px; padding: 4px 8px;
+}
+.project-card .foto-breve { padding-bottom: 36px; }
+.card-m2 { font-family: var(--f-texto); font-size: .95rem; font-weight: 700; color: var(--cedro); white-space: nowrap; }
+.card-preco { display: grid; gap: 2px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--linha); }
+.card-preco .price-value { font-size: 1.7rem; }
+.card-cta { width: 100%; justify-content: center; margin-top: 12px; pointer-events: none; }
+.project-card:hover .card-cta { background: var(--petroleo); border-color: var(--petroleo); }
+.card-nota { font-size: .75rem; color: var(--texto-suave); margin-top: 6px; }
+.project-card .project-link:focus-visible ~ .project-body .card-cta { outline: 3px solid var(--floresta); outline-offset: 2px; }
+
+@media (min-width: 1001px) {
+  .catalog { grid-template-columns: 1fr; gap: 24px; }
+  .filter-panel {
+    position: static; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px 28px;
+    padding: 18px 22px;
+  }
+  .filter-panel > h2 { display: none; }
+  .filter-panel .range { min-width: 220px; }
+  .catalog .projects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
