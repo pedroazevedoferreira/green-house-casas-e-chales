@@ -46,6 +46,7 @@ window.LUCERNA = (function () {
       interior: null,
       alt: "Chalé compacto de 3 por 7 metros com fachada de vidro e deck",
       frase: "21 m² com fachada de vidro, deck e pé-direito alto.",
+      usos: ["Uma pessoa ou casal", "Escritório no jardim", "Aluguel por temporada"],
       descricao: "Chalé estúdio de 3 × 7 m: sala e cozinha integradas voltadas para a fachada de vidro, banheiro no fundo e deck na entrada. Serve como refúgio de fim de semana, escritório no jardim ou renda com aluguel por temporada.",
       area: 21, quartos: 0, suites: 0, banheiros: 1, vagas: 0, pavimentos: "Térreo",
       medidas: [3, 7], terreno: [8, 12], peDireito: "até 3,80 m",
@@ -55,11 +56,43 @@ window.LUCERNA = (function () {
       ]
     },
     {
+      id: "chale-mirante", nome: "Chalé Mirante", tipo: "chale", tipoLabel: "Chalé", estilo: "Duas águas",
+      img: null, foco: "50% 50%", destaque: false, // fotos em breve
+      interior: null,
+      alt: "Chalé compacto de telhado em duas águas com mezanino",
+      frase: "24 m² em duas águas, com quarto no mezanino.",
+      usos: ["Casal", "Fim de semana na serra", "Aluguel por temporada"],
+      descricao: "Chalé compacto de telhado em duas águas: sala, cozinha e banheiro no térreo e o quarto no mezanino, aproveitando a altura do telhado. Ocupa pouco terreno e é rápido de montar.",
+      area: 24, quartos: 1, suites: 0, banheiros: 1, vagas: 0, pavimentos: "Térreo + mezanino",
+      medidas: [4, 4.5], terreno: [10, 12], peDireito: "até 5,20 m",
+      prazos: { estrutura: 25, fechada: 55, chave: 90 },
+      plantas: [
+        { nome: "Térreo", w: 4, h: 4.5, comodos: [["Sala e cozinha", 0, 0, 4, 3], ["Banheiro", 0, 3, 2, 1.5], ["Escada", 2, 3, 2, 1.5]] },
+        { nome: "Mezanino", w: 4, h: 1.5, comodos: [["Quarto", 0, 0, 4, 1.5]] }
+      ]
+    },
+    {
+      id: "estudio-brisa", nome: "Estúdio Brisa", tipo: "chale", tipoLabel: "Estúdio", estilo: "Com varanda",
+      img: null, foco: "50% 50%", destaque: false, // fotos em breve
+      interior: null,
+      alt: "Estúdio térreo com varanda coberta ao longo da fachada",
+      frase: "Estúdio de 22 m² com varanda coberta de 13 m².",
+      usos: ["Casal", "Casa de praia ou de campo", "Varanda para receber"],
+      descricao: "Estúdio térreo com sala e quarto no mesmo ambiente, cozinha e banheiro ao fundo e uma varanda coberta ao longo da fachada. Funciona como casa de praia ou de campo e como hospedagem.",
+      area: 47, quartos: 0, suites: 0, banheiros: 1, vagas: 0, pavimentos: "Térreo",
+      medidas: [5.6, 8.4], terreno: [10, 15], peDireito: "até 3,60 m",
+      prazos: { estrutura: 30, fechada: 65, chave: 100 },
+      plantas: [
+        { nome: "Térreo", w: 5.6, h: 8.4, comodos: [["Estúdio", 0, 0, 5.6, 4], ["Banheiro", 0, 4, 2, 2], ["Cozinha", 2, 4, 3.6, 2], ["Varanda", 0, 6, 5.6, 2.4]] }
+      ]
+    },
+    {
       id: "chale-aurora", nome: "Chalé Aurora", tipo: "chale", tipoLabel: "Chalé", estilo: "A-frame",
       img: "projeto-chale-aframe", foco: "50% 40%", destaque: true,
       interior: "projeto-chale-aurora-interior",
       alt: "Chalé A-frame com telhado verde, fachada de vidro e deck de madeira ao entardecer",
       frase: "Telhado triangular, fachada de vidro e deck para a vista.",
+      usos: ["Casal com filho ou hóspede", "Terreno com vista", "Aluguel por temporada"],
       descricao: "Chalé A-frame compacto, com sala e cozinha integradas voltadas para a fachada de vidro, quarto no térreo e mezanino. Pensado para serra, campo ou aluguel por temporada.",
       area: 58, quartos: 2, suites: 0, banheiros: 1, vagas: 0, pavimentos: "Térreo + mezanino",
       medidas: [6, 8], terreno: [12, 20], peDireito: "até 6,20 m",
@@ -75,8 +108,9 @@ window.LUCERNA = (function () {
       interior: "projeto-chale-serra-interior",
       alt: "Chalé A-frame de madeira e vidro sobre base de pedra, em meio à mata da serra",
       frase: "A-frame amplo sobre base de pedra, com dois banheiros.",
+      usos: ["Família pequena", "Terreno com vista e declive", "Pousada ou hospedagem"],
       descricao: "Versão maior do A-frame, com base em pedra, suíte de hóspedes no térreo e quarto no mezanino. Boa para terrenos com vista e leve inclinação.",
-      area: 86, quartos: 2, suites: 0, banheiros: 2, vagas: 1, pavimentos: "Térreo + mezanino",
+      area: 86, quartos: 2, suites: 1, banheiros: 2, vagas: 1, pavimentos: "Térreo + mezanino",
       medidas: [7, 9], terreno: [14, 25], peDireito: "até 7,00 m",
       prazos: { estrutura: 40, fechada: 90, chave: 145 },
       plantas: [
@@ -90,6 +124,7 @@ window.LUCERNA = (function () {
       interior: "projeto-casa-refugio-interior",
       alt: "Casa térrea com pilares de madeira e pedra, iluminada ao anoitecer em meio à mata",
       frase: "Térrea compacta, com suíte e varanda coberta.",
+      usos: ["Casal ou família pequena", "Terreno urbano de 10 m", "Primeira casa"],
       descricao: "Casa térrea compacta com sala e cozinha integradas, suíte e quarto de hóspedes. Cabe em terrenos urbanos de 10 metros de frente.",
       area: 72, quartos: 2, suites: 1, banheiros: 2, vagas: 1, pavimentos: "Térrea",
       medidas: [8, 9], terreno: [10, 20], peDireito: "2,80 m",
@@ -104,6 +139,7 @@ window.LUCERNA = (function () {
       interior: "projeto-casa-jardim-interior",
       alt: "Casa térrea com telhado verde, varanda com pilares de madeira e jardim",
       frase: "Três quartos e varanda integrada à área social.",
+      usos: ["Família com filhos", "Terreno amplo", "Morar o ano todo"],
       descricao: "Casa térrea para família, com três quartos, sala ampla aberta para a varanda e cozinha separada da área de serviço.",
       area: 110, quartos: 3, suites: 1, banheiros: 2, vagas: 2, pavimentos: "Térrea",
       medidas: [10, 11], terreno: [12, 25], peDireito: "2,80 m",
@@ -118,6 +154,7 @@ window.LUCERNA = (function () {
       interior: "projeto-casa-horizonte-interior",
       alt: "Sobrado moderno com fachada branca, painel de madeira, varanda envidraçada e garagem coberta",
       frase: "Sobrado com duas suítes e garagem coberta.",
+      usos: ["Família grande", "Terreno estreito", "Garagem para 2 carros"],
       descricao: "Sobrado com área social no térreo e três quartos no pavimento superior, sendo duas suítes. Ocupa pouco terreno e tem garagem coberta.",
       area: 136, quartos: 3, suites: 2, banheiros: 4, vagas: 2, pavimentos: "2 pavimentos",
       medidas: [8, 8.5], terreno: [10, 20], peDireito: "2,80 m",

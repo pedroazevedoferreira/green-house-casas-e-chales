@@ -186,8 +186,7 @@
 
   function revelar(escopo) {
     $$("[data-reveal], [data-count]", escopo).forEach(function (el) {
-      if (observador) observador.observe(el);
-      else { el.classList.add("is-visible"); if (el.hasAttribute("data-count")) el.textContent = L.brl(+el.getAttribute("data-count")); }
+      { el.classList.add("is-visible"); if (el.hasAttribute("data-count")) el.textContent = L.brl(+el.getAttribute("data-count")); }
     });
   }
 
@@ -212,14 +211,16 @@
     return '<img src="assets/img/' + nome + '-800.webp" srcset="assets/img/' + nome + '-800.webp 800w, assets/img/' + nome + '-1600.webp 1600w" sizes="' + (sizes || "100vw") + '" width="800" height="450" loading="lazy" decoding="async" alt="' + alt + '" style="object-position:' + (foco || "50% 50%") + '"' + (extra || "") + ">";
   }
   function quartosTxt(p) { return p.quartos ? '<b>' + p.quartos + '</b> ' + (p.quartos > 1 ? "quartos" : "quarto") : "Estúdio"; }
+  function rotulo(p) { return p.tipoLabel + " " + (p.estilo === "A-frame" ? p.estilo : p.estilo.toLowerCase()); }
+  function usos(p) { return p.usos ? '<ul class="usos" aria-label="Ideal para">' + p.usos.map(function (u) { return "<li>" + u + "</li>"; }).join("") + "</ul>" : ""; }
   function cartao(p, i) {
     var url = paginaProjeto(p);
     return '<article class="project-card" data-reveal style="--d:' + ((i || 0) % 3 * 0.12) + 's">' +
       '<a class="project-link" href="' + url + '" aria-label="Ver o projeto ' + p.nome + '"></a>' +
       '<figure class="figure">' + img(p.img, p.alt, p.foco, "(max-width: 640px) 100vw, (max-width: 980px) 50vw, 380px") +
-        (p.img ? '<figcaption>Imagem ilustrativa</figcaption>' : '') + '<span class="card-tag">' + p.tipoLabel + ' · ' + p.estilo + '</span></figure>' +
+        (p.img ? '<figcaption>Imagem ilustrativa</figcaption>' : '') + '<span class="card-tag">' + rotulo(p) + '</span></figure>' +
       '<div class="project-body">' +
-        '<h3>' + p.nome + '</h3><p class="project-frase">' + p.frase + '</p>' +
+        '<h3>' + p.nome + '</h3><p class="project-frase">' + p.frase + '</p>' + usos(p) +
         '<ul class="facts">' +
           '<li>' + ICO.area + '<span><b>' + L.num(p.area) + '</b> m²</span></li>' +
           '<li>' + ICO.quarto + '<span>' + quartosTxt(p) + '</span></li>' +
@@ -371,7 +372,7 @@
     detalhe.innerHTML =
       '<section class="product-top"><div class="container">' +
         '<div class="product-head" data-reveal>' +
-          '<div class="product-title"><span class="eyebrow">' + p.tipoLabel + ' · ' + p.estilo + '</span><h1>' + p.nome + '</h1><p class="lead">' + p.frase + '</p>' +
+          '<div class="product-title"><span class="eyebrow">' + rotulo(p) + '</span><h1>' + p.nome + '</h1><p class="lead">' + p.frase + '</p>' + usos(p) +
             '<ul class="facts facts--lg">' +
               '<li>' + ICO.area + '<span><b>' + L.num(p.area) + '</b> m²</span></li>' +
               '<li>' + ICO.quarto + '<span>' + quartosTxt(p) + (p.suites ? " (" + p.suites + (p.suites > 1 ? " suítes" : " suíte") + ")" : "") + '</span></li>' +
@@ -381,7 +382,7 @@
           '<div class="product-price"><span class="price-label">Chave na Mão a partir de</span><span class="price-value price-value--lg" data-count="' + L.preco(p, "chave") + '">' + L.brl(L.preco(p, "chave")) + '</span>' +
             '<span class="price-sub">Obra em cerca de ' + p.prazos.chave + ' dias · valores fictícios</span>' +
             (WA ? btnWhats(msgProjeto(p), "Falar no WhatsApp", "btn-primary") + '<a class="package-alt" href="#orcar">ou escolha o pacote abaixo</a>'
-                : '<a class="btn btn-primary" href="#orcar">Solicitar orçamento ' + SETA + '</a>') + '</div>' +
+                : '<a class="btn btn-primary" href="#orcar">Solicitar orçamento</a>') + '</div>' +
         '</div>' +
         '<div class="product-grid">' +
           '<div class="gallery" data-reveal>' +
@@ -406,7 +407,7 @@
       '</div></section>' +
 
       '<section class="section section--sand" aria-labelledby="pacotes-titulo"><div class="container">' +
-        '<div class="section-head section-head--row" data-reveal><div style="display:grid;gap:14px"><span class="eyebrow">Pacotes</span><h2 id="pacotes-titulo">Escolha até onde a Green House vai</h2></div><a class="btn btn-outline" href="pacotes.html">Comparar item a item ' + SETA + '</a></div>' +
+        '<div class="section-head section-head--row" data-reveal><div style="display:grid;gap:14px"><span class="eyebrow">Pacotes</span><h2 id="pacotes-titulo">Escolha até onde a Green House vai</h2></div><a class="btn btn-outline" href="pacotes.html">Comparar item a item</a></div>' +
         '<div class="packages">' + L.PACOTES.map(function (pk, i) {
           var n = L.ITENS.filter(function (it) { return it[2 + i]; }).length;
           return '<article class="package' + (i === 2 ? " package--featured" : "") + '" data-reveal style="--d:' + (i * 0.12) + 's">' +
@@ -425,9 +426,18 @@
       '<section class="section" id="orcar" aria-labelledby="orcar-titulo"><div class="container"><div class="cta-inline" data-reveal>' +
         '<div><span class="eyebrow">Orçamento</span><h2 id="orcar-titulo">Leve o projeto ' + p.nome + ' para o seu terreno</h2><p class="lead">Conte onde fica o terreno e qual pacote faz sentido. Um especialista responde com o orçamento.</p></div>' +
         '<div class="cta-acoes">' + (WA ? btnWhats(msgProjeto(p), "Falar no WhatsApp", "btn-primary") : "") +
-        '<a class="btn ' + (WA ? "btn-outline" : "btn-primary") + '" href="contato.html?projeto=' + p.id + '">Solicitar orçamento ' + SETA + '</a></div></div></div></section>' +
+        '<a class="btn ' + (WA ? "btn-outline" : "btn-primary") + '" href="contato.html?projeto=' + p.id + '">Solicitar orçamento</a></div></div></div></section>' +
 
-      '<section class="section section--sand" aria-labelledby="similares"><div class="container"><div class="section-head" data-reveal><span class="eyebrow">Veja também</span><h2 id="similares">Outros projetos</h2></div><div class="projects">' +
+      '<section class="section" aria-labelledby="duvidas-titulo"><div class="container narrow"><div class="section-head"><h2 id="duvidas-titulo">Antes de pedir o orçamento</h2></div><div class="faq">' +
+        [["O que não está incluso?", "Em qualquer pacote ficam por conta do cliente: " + L.FORA.join(", ").toLowerCase() + "."],
+         ["A fundação está incluída?", "Nos pacotes Casa Fechada e Chave na Mão, sim (radier com as esperas de tubulação). No pacote Estrutura, a fundação é sua, feita conforme o nosso projeto."],
+         ["Tem projeto e ART?", "Sim. Todos os pacotes incluem o projeto estrutural em light steel frame com ART e a documentação para aprovação na prefeitura."],
+         ["Quanto tempo leva?", "Para este modelo, cerca de " + p.prazos.estrutura + " dias no pacote Estrutura, " + p.prazos.fechada + " no Casa Fechada e " + p.prazos.chave + " no Chave na Mão, contados a partir da liberação da obra (projeto aprovado e terreno pronto)."],
+         ["Vocês atendem a minha cidade?", "Mande a cidade do terreno no pedido de orçamento. A equipe confirma o atendimento e o custo de transporte para a sua região."]]
+          .map(function (q) { return '<details><summary>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join("") +
+      '</div></div></section>' +
+
+      '<section class="section section--sand" aria-labelledby="similares"><div class="container"><div class="section-head"><h2 id="similares">Outros modelos</h2></div><div class="projects">' +
         L.PROJETOS.filter(function (x) { return x.id !== p.id; }).sort(function (a, b) { return (a.tipo === p.tipo ? -1 : 0) - (b.tipo === p.tipo ? -1 : 0); }).slice(0, 3).map(cartao).join("") +
       '</div></div></section>';
 
@@ -497,7 +507,10 @@
 
     var tel = form.elements.telefone;
     tel.addEventListener("input", function () {
-      var d = tel.value.replace(/\D/g, "").slice(0, 11), f = d;
+      var d = tel.value.replace(/\D/g, "");
+      if (d.length > 11 && d.indexOf("55") === 0) d = d.slice(2); // +55 do preenchimento automático
+      d = d.slice(0, 11);
+      var f = d;
       if (d.length > 2) f = "(" + d.slice(0, 2) + ") " + d.slice(2);
       if (d.length > 6) f = "(" + d.slice(0, 2) + ") " + d.slice(2, d.length - 4) + "-" + d.slice(-4);
       tel.value = f;

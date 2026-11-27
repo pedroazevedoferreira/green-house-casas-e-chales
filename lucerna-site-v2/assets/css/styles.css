@@ -842,3 +842,36 @@ html { scrollbar-gutter: stable; }
 .tbl-orcar { display: inline-block; margin-top: 6px; font-size: .85rem; font-weight: 700; color: var(--floresta); }
 .package--mini .btn { margin-top: 8px; justify-self: start; }
 .nao-achado { display: grid; gap: 18px; justify-items: start; max-width: 640px; }
+
+/* ================= v3: menos efeito, mais conteúdo =================
+   Rótulos em texto normal (sem caixa alta espaçada), conteúdo que aparece pronto
+   (sem surgir ao rolar) e cores de texto pequeno com contraste suficiente. */
+.eyebrow, .hero.hero--moldura .moldura-eyebrow, .site-footer h2, .card-tag, .price-label,
+.package-badge, .package-step, .tbl .grp, .timeline .who {
+  text-transform: none; letter-spacing: 0;
+}
+.eyebrow { font-size: .95rem; font-weight: 700; color: var(--cedro); }
+.section--dark .eyebrow, .page-hero .eyebrow { color: var(--areia); }
+.page-hero--plain .eyebrow { color: var(--cedro); }
+.eyebrow::before, .eyebrow::after,
+.section-head > .eyebrow::before, .section-head > div > .eyebrow::before, .split-text > .eyebrow::before,
+.page-hero--janela .eyebrow::after { display: none !important; }
+.price-label { font-size: .85rem; font-weight: 600; }
+.site-footer h2 { font-size: .95rem; }
+.card-tag { font-size: .82rem; font-weight: 700; }
+.package-step, .timeline .who, .tbl .grp { color: var(--cedro); }
+.dash { color: #6F6A60; }
+
+html.js [data-reveal], html.js [data-reveal="left"], html.js [data-reveal="right"], html.js [data-reveal="zoom"],
+html.js .timeline[data-reveal] li { opacity: 1; transform: none; transition: none; }
+html.js .figure[data-reveal] img, html.js [data-reveal] .meter span { transform: none; transition: none; }
+html.js .timeline[data-reveal]::before { transform: none; transition: none; }
+
+/* foco do teclado visível em fundo claro e escuro */
+:focus-visible { outline: 3px solid var(--floresta); outline-offset: 3px; }
+.section--dark :focus-visible, .site-footer :focus-visible, .page-hero :focus-visible, .package--featured :focus-visible { outline-color: var(--champagne); }
+
+/* "ideal para" nos cartões e na página do modelo */
+.usos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.usos li { font-size: .82rem; font-weight: 600; color: var(--floresta); background: #E6EBDD; border-radius: 999px; padding: 4px 10px; }
+.product-title .usos { margin-top: 4px; }

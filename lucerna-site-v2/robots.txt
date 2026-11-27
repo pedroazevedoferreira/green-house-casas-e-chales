@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pedroazevedoferreira.github.io/green-house-casas-e-chales/sitemap.xml

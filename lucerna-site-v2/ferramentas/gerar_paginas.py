@@ -30,7 +30,7 @@ NAVEGADORES = [
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
 ]
-PAGINAS = ["index.html", "projetos.html", "pacotes.html", "light-steel-frame.html", "sobre.html", "contato.html"]
+PAGINAS = ["index.html", "projetos.html", "pacotes.html", "light-steel-frame.html", "sobre.html", "contato.html", "privacidade.html"]
 
 
 def catalogo():
@@ -164,6 +164,35 @@ def main():
         t = t.replace("<!doctype html>", "<!doctype html>\n<!-- Gerado por ferramentas/gerar_paginas.py a partir de projeto.html: não edite à mão. -->", 1)
         gravar(RAIZ / f"projeto-{p['id']}.html", t)
         print("ok", p["id"])
+
+    extras(projetos)
+
+
+def extras(projetos):
+    """sitemap.xml e robots.txt (Google) e 404.html (endereço que não existe)."""
+    urls = [ENDERECO + ("" if n == "index.html" else n) for n in PAGINAS]
+    urls += [ENDERECO + f"projeto-{p['id']}.html" for p in projetos]
+    (RAIZ / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{html.escape(u)}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8", newline="\n")
+    (RAIZ / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {ENDERECO}sitemap.xml\n", encoding="utf-8", newline="\n")
+
+    # 404: mesma casca da página de privacidade; <base> faz os arquivos carregarem em qualquer endereço
+    t = ler(RAIZ / "privacidade.html")
+    caminho = re.sub(r"^https?://[^/]+", "", ENDERECO) or "/"
+    t = t.replace("<head>", f'<head>\n  <base href="{caminho}">', 1)
+    t = re.sub(r"<title>.*?</title>", "<title>Página não encontrada | Green House Casas e Chalés</title>", t, count=1)
+    t = re.sub(r'\s*<meta name="description"[^>]*>', "", t, count=1)
+    t = re.sub(r"\s*<!-- og:inicio -->.*?<!-- og:fim -->", "", t, flags=re.S)
+    corpo = ('<main id="conteudo" tabindex="-1">\n    <section class="section"><div class="container nao-achado">\n'
+             '      <h1>Página não encontrada</h1>\n'
+             '      <p class="lead">O endereço pode estar incompleto ou a página mudou de lugar.</p>\n'
+             '      <a class="btn btn-primary" href="projetos.html">Ver os modelos</a>\n'
+             '      <a class="btn btn-outline" href="index.html">Ir para o início</a>\n'
+             '    </div></section>\n  </main>')
+    t = re.sub(r'<main id="conteudo" tabindex="-1">.*?</main>', lambda m: corpo, t, count=1, flags=re.S)
+    gravar(RAIZ / "404.html", t)
+    print("ok sitemap, robots, 404")
 
 
 if __name__ == "__main__":
