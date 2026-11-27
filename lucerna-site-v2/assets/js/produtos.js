@@ -42,8 +42,8 @@ window.LUCERNA = (function () {
   var PROJETOS = [
     {
       id: "chale-mini", nome: "Chalé Mini", tipo: "chale", tipoLabel: "Chalé", estilo: "Compacto",
-      img: null, foco: "50% 50%", destaque: true, // fotos em breve: gerar fachada e interior e trocar img/interior
-      interior: null,
+      img: "chale-mini-fachada", foco: "50% 50%", destaque: true,
+      interior: "chale-mini-interior",
       alt: "Chalé compacto de 3 por 7 metros com fachada de vidro e deck",
       frase: "21 m² com fachada de vidro, deck e pé-direito alto.",
       usos: ["Uma pessoa ou casal", "Escritório no jardim", "Aluguel por temporada"],
@@ -57,8 +57,8 @@ window.LUCERNA = (function () {
     },
     {
       id: "chale-mirante", nome: "Chalé Mirante", tipo: "chale", tipoLabel: "Chalé", estilo: "Duas águas",
-      img: null, foco: "50% 50%", destaque: false, // fotos em breve
-      interior: null,
+      img: "chale-mirante-fachada", foco: "50% 50%", destaque: false,
+      interior: "chale-mirante-interior",
       alt: "Chalé compacto de telhado em duas águas com mezanino",
       frase: "24 m² em duas águas, com quarto no mezanino.",
       usos: ["Casal", "Fim de semana na serra", "Aluguel por temporada"],
@@ -73,8 +73,8 @@ window.LUCERNA = (function () {
     },
     {
       id: "estudio-brisa", nome: "Estúdio Brisa", tipo: "chale", tipoLabel: "Estúdio", estilo: "Com varanda",
-      img: null, foco: "50% 50%", destaque: false, // fotos em breve
-      interior: null,
+      img: "estudio-brisa-fachada", foco: "50% 50%", destaque: false,
+      interior: "estudio-brisa-interior",
       alt: "Estúdio térreo com varanda coberta ao longo da fachada",
       frase: "Estúdio de 22 m² com varanda coberta de 13 m².",
       usos: ["Casal", "Casa de praia ou de campo", "Varanda para receber"],
