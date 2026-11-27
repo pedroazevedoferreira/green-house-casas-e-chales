@@ -741,7 +741,27 @@ main, .site-footer { overflow-x: clip; }
 .to-top.is-visible { opacity: 1; transform: none; pointer-events: auto; }
 .to-top svg { width: 20px; height: 20px; }
 .mobile-bar { display: none; }
+
+/* WhatsApp: botão fixo (desktop) e atalhos nas páginas de projeto */
+.wa-float {
+  position: fixed; z-index: 41; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px 0 18px; border-radius: 999px;
+  background: var(--floresta); color: var(--offwhite); font: 700 1rem/1 var(--f-texto); text-decoration: none;
+  box-shadow: 0 10px 24px rgba(16, 43, 51, .28);
+  transition: background-color .2s ease;
+}
+.wa-float:hover { background: var(--petroleo); }
+.wa-float svg { width: 22px; height: 22px; }
+.tem-wa .to-top { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+.package-alt { justify-self: center; font-size: .9rem; color: var(--floresta); }
+.product-price .package-alt { margin-top: 4px; position: relative; }
+.product-price .package-alt, .package--featured .package-alt { color: var(--areia); }
+.cta-acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn-copiar { margin-top: 12px; }
+
 @media (max-width: 760px) {
+  .wa-float { display: none; }
+  .tem-wa .to-top { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
   .mobile-bar {
     display: flex; gap: 10px; position: fixed; z-index: 45; left: 0; right: 0; bottom: 0;
     padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));

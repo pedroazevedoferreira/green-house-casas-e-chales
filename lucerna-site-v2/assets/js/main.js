@@ -90,11 +90,38 @@
     if (d.length === 10) return "(" + d.slice(0, 2) + ") " + d.slice(2, 6) + "-" + d.slice(6);
     return v;
   }
+
+  /* =========================================================
+     WhatsApp: número da empresa e mensagens prontas
+     ========================================================= */
+  var WA = (CFG.whatsapp || "").replace(/\D/g, "");
+  if (WA.length === 10 || WA.length === 11) WA = "55" + WA; // número sem o 55 do Brasil
+  var ICO_WA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.6A9 9 0 1 1 8 19.6z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1-1.2 2 .8c-.3 1.4-1.3 2-2.5 1.9-2.8-.4-5.6-3.2-6-6-.1-1.2.5-2.2 1.9-2.5l.8 2z"/></svg>';
+  var ctxProjeto = null; // projeto da página atual, quando houver
+  function linkWhats(texto) { return "https://wa.me/" + WA + (texto ? "?text=" + encodeURIComponent(texto) : ""); }
+  function urlProjeto(p) { return new URL("projeto.html?id=" + p.id, location.href).href; }
+  function linhaPacote(p, pk) { return "Pacote: " + pk.nome + ", a partir de " + L.brl(L.preco(p, pk.id)) + ", obra em cerca de " + p.prazos[pk.id] + " dias"; }
+  function msgProjeto(p, pk) {
+    var linhas = ["Olá, Green House! Tenho interesse no projeto " + p.nome + " (" + L.num(p.area) + " m²)."];
+    if (pk) linhas.push(linhaPacote(p, pk) + ".");
+    linhas.push("Pode me passar um orçamento?", "", urlProjeto(p));
+    return linhas.join("\n");
+  }
+  function btnWhats(texto, rotulo, classe) {
+    return '<a class="btn ' + classe + '" href="' + linkWhats(texto) + '" target="_blank" rel="noopener">' + ICO_WA + rotulo + '</a>';
+  }
+  /* Abre o WhatsApp. Se o navegador bloquear a nova aba, abre na mesma. */
+  function abrirWhats(url) {
+    var w = window.open(url, "_blank");
+    if (w) { try { w.opener = null; } catch (e) {} return; }
+    location.href = url;
+  }
+
   $$("[data-config]").forEach(function (el) {
     var k = el.getAttribute("data-config"), v = (CFG[k] || "").trim(), wrap = el.closest("[data-config-wrap]");
     if (!v) { if (wrap) wrap.hidden = true; return; }
     if (el.tagName === "A") {
-      el.href = k === "email" ? "mailto:" + v : k === "telefone" ? "tel:" + v.replace(/[^\d+]/g, "") : k === "whatsapp" ? "https://wa.me/" + v.replace(/\D/g, "") : v;
+      el.href = k === "email" ? "mailto:" + v : k === "telefone" ? "tel:" + v.replace(/[^\d+]/g, "") : k === "whatsapp" ? linkWhats("") : v;
       if (/^https?:/.test(el.href)) { el.target = "_blank"; el.rel = "noopener"; }
     }
     if (!el.hasAttribute("data-config-keep-text")) el.textContent = k === "whatsapp" ? formatarTel(v) : v;
@@ -274,6 +301,7 @@
   var detalhe = $("[data-projeto]");
   if (detalhe && L) {
     var p = L.porId(params.get("id")) || L.PROJETOS[0];
+    ctxProjeto = p;
     document.title = p.nome + " | Green House Casas e Chalés";
     $$("[data-crumb-atual]").forEach(function (el) { el.textContent = p.nome; });
 
@@ -299,7 +327,8 @@
             '</ul></div>' +
           '<div class="product-price"><span class="price-label">Chave na Mão a partir de</span><span class="price-value price-value--lg" data-count="' + L.preco(p, "chave") + '">' + L.brl(L.preco(p, "chave")) + '</span>' +
             '<span class="price-sub">Obra em cerca de ' + p.prazos.chave + ' dias · valores fictícios</span>' +
-            '<a class="btn btn-primary" href="#orcar">Solicitar orçamento ' + SETA + '</a></div>' +
+            (WA ? btnWhats(msgProjeto(p), "Falar no WhatsApp", "btn-primary") + '<a class="package-alt" href="#orcar">ou escolha o pacote abaixo</a>'
+                : '<a class="btn btn-primary" href="#orcar">Solicitar orçamento ' + SETA + '</a>') + '</div>' +
         '</div>' +
         '<div class="product-grid">' +
           '<div class="gallery" data-reveal>' +
@@ -333,14 +362,17 @@
             '<div class="package-price"><span class="price-label">a partir de</span><span class="price-value" data-count="' + L.preco(p, pk.id) + '">' + L.brl(L.preco(p, pk.id)) + '</span><span class="price-sub">Obra em cerca de ' + p.prazos[pk.id] + ' dias · ' + n + ' de ' + L.ITENS.length + ' itens</span></div>' +
             '<ul class="package-list">' + destaques(i).map(function (t) { return '<li class="yes"><span class="mark" aria-hidden="true"></span>' + t + '</li>'; }).join("") + '</ul>' +
             '<details class="package-more"><summary>Ver todos os itens</summary><ul class="package-list">' + L.ITENS.map(function (it) { return '<li class="' + (it[2 + i] ? "yes" : "no") + '"><span class="mark" aria-hidden="true"></span>' + it[1] + (it[2 + i] ? "" : '<span class="visually-hidden"> (não incluso)</span>') + '</li>'; }).join("") + '</ul></details>' +
-            '<a class="btn ' + (i === 2 ? "btn-primary" : "btn-outline") + '" href="contato.html?projeto=' + p.id + '&pacote=' + pk.id + '">Orçar ' + pk.nome + '</a></article>';
+            (WA ? btnWhats(msgProjeto(p, pk), "Pedir no WhatsApp",i === 2 ? "btn-primary" : "btn-outline") +
+                  '<a class="package-alt" href="contato.html?projeto=' + p.id + '&pacote=' + pk.id + '">ou preencher o pedido de orçamento</a>'
+                : '<a class="btn ' + (i === 2 ? "btn-primary" : "btn-outline") + '" href="contato.html?projeto=' + p.id + '&pacote=' + pk.id + '">Orçar ' + pk.nome + '</a>') + '</article>';
         }).join("") + '</div>' +
         '<div class="note" data-reveal><strong>Fica por conta do cliente em qualquer pacote:</strong> ' + L.FORA.join(", ").toLowerCase() + '. Valores fictícios, para demonstração; o valor final depende da análise do terreno.</div>' +
       '</div></section>' +
 
       '<section class="section" id="orcar" aria-labelledby="orcar-titulo"><div class="container"><div class="cta-inline" data-reveal>' +
         '<div><span class="eyebrow">Orçamento</span><h2 id="orcar-titulo">Leve o projeto ' + p.nome + ' para o seu terreno</h2><p class="lead">Conte onde fica o terreno e qual pacote faz sentido. Um especialista responde com o orçamento.</p></div>' +
-        '<a class="btn btn-primary" href="contato.html?projeto=' + p.id + '">Solicitar orçamento ' + SETA + '</a></div></div></section>' +
+        '<div class="cta-acoes">' + (WA ? btnWhats(msgProjeto(p), "Falar no WhatsApp", "btn-primary") : "") +
+        '<a class="btn ' + (WA ? "btn-outline" : "btn-primary") + '" href="contato.html?projeto=' + p.id + '">Solicitar orçamento ' + SETA + '</a></div></div></div></section>' +
 
       '<section class="section section--sand" aria-labelledby="similares"><div class="container"><div class="section-head" data-reveal><span class="eyebrow">Veja também</span><h2 id="similares">Outros projetos</h2></div><div class="projects">' +
         L.PROJETOS.filter(function (x) { return x.id !== p.id; }).sort(function (a, b) { return (a.tipo === p.tipo ? -1 : 0) - (b.tipo === p.tipo ? -1 : 0); }).slice(0, 3).map(cartao).join("") +
@@ -453,21 +485,48 @@
       var terreno = form.querySelector('input[name="terreno"]:checked').value;
       if (terreno !== "Ainda não" && f.largura.value && f.profundidade.value) terreno += ", " + f.largura.value + " x " + f.profundidade.value + " m";
       var linhas = ["Olá, Green House! Quero um orçamento.", "", "Nome: " + f.nome.value.trim(), "Telefone: " + f.telefone.value.trim(), "Cidade: " + f.cidade.value.trim() + "/" + f.uf.value,
-        "Projeto: " + (proj ? proj.nome : "Ainda não escolhi"), "Pacote: " + (pac ? pac.nome : "Quero ajuda para escolher"), "Terreno: " + terreno];
+        "Projeto: " + (proj ? proj.nome + " (" + L.num(proj.area) + " m²)" : "Ainda não escolhi"),
+        proj && pac ? linhaPacote(proj, pac) : "Pacote: " + (pac ? pac.nome : "Quero ajuda para escolher"), "Terreno: " + terreno];
       if (f.mensagem.value.trim()) linhas.push("", f.mensagem.value.trim());
-      var texto = linhas.join("\n"), wa = (CFG.whatsapp || "").replace(/\D/g, "");
+      if (proj) linhas.push("", urlProjeto(proj));
+      var texto = linhas.join("\n");
       status.hidden = false;
-      if (wa) {
+      if (WA) {
+        var url = linkWhats(texto);
         status.className = "form-status form-status--ok";
-        status.innerHTML = "<strong>Pedido pronto!</strong> Abrimos o WhatsApp com a sua mensagem.";
-        window.open("https://wa.me/" + wa + "?text=" + encodeURIComponent(texto), "_blank", "noopener");
+        status.innerHTML = "<strong>Pedido pronto.</strong> Abrimos o WhatsApp com a sua mensagem. Se ele não apareceu, <a target=\"_blank\" rel=\"noopener\">toque aqui para abrir o WhatsApp</a>.";
+        $("a", status).href = url;
+        abrirWhats(url);
       } else {
         status.className = "form-status form-status--info";
-        status.innerHTML = "<strong>Pedido validado.</strong> O WhatsApp da empresa ainda não foi configurado (assets/js/config.js). Esta é a mensagem que será enviada:<pre class=\"msg\"></pre>";
+        status.innerHTML = "<strong>Pedido pronto.</strong> Copie a mensagem abaixo e envie para a Green House pelos canais de atendimento.<pre class=\"msg\"></pre><button type=\"button\" class=\"btn btn-outline btn-copiar\">Copiar mensagem</button>";
         $(".msg", status).textContent = texto;
+        $(".btn-copiar", status).addEventListener("click", function () {
+          var botao = this;
+          var feito = function () { botao.textContent = "Mensagem copiada"; };
+          if (navigator.clipboard) navigator.clipboard.writeText(texto).then(feito, function () {});
+          else { var r = document.createRange(); r.selectNodeContents($(".msg", status)); getSelection().removeAllRanges(); getSelection().addRange(r); }
+        });
       }
       status.focus();
     });
+  }
+
+  /* =========================================================
+     Atalhos: orçamento com o projeto da página e botão do WhatsApp
+     ========================================================= */
+  if (ctxProjeto) {
+    $$('a[href="contato.html"]').forEach(function (a) { a.href = "contato.html?projeto=" + ctxProjeto.id; });
+  }
+  if (WA) {
+    var msgPagina = ctxProjeto ? msgProjeto(ctxProjeto) : "Olá, Green House! Quero saber mais sobre as casas e chalés.";
+    var barra = $(".mobile-bar .btn-primary");
+    if (barra && !form) {
+      barra.href = linkWhats(msgPagina); barra.target = "_blank"; barra.rel = "noopener";
+      barra.innerHTML = ICO_WA + "WhatsApp";
+    }
+    document.body.insertAdjacentHTML("beforeend", '<a class="wa-float" href="' + linkWhats(msgPagina) + '" target="_blank" rel="noopener">' + ICO_WA + '<span>WhatsApp</span></a>');
+    root.classList.add("tem-wa");
   }
 
   revelar(document);
