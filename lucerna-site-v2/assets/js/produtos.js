@@ -41,6 +41,20 @@ window.LUCERNA = (function () {
   /* plantas: [cômodo, x, y, largura, profundidade] em metros */
   var PROJETOS = [
     {
+      id: "chale-mini", nome: "Chalé Mini", tipo: "chale", tipoLabel: "Chalé", estilo: "Compacto",
+      img: null, foco: "50% 50%", destaque: true, // fotos em breve: gerar fachada e interior e trocar img/interior
+      interior: null,
+      alt: "Chalé compacto de 3 por 7 metros com fachada de vidro e deck",
+      frase: "21 m² com fachada de vidro, deck e pé-direito alto.",
+      descricao: "Chalé estúdio de 3 × 7 m: sala e cozinha integradas voltadas para a fachada de vidro, banheiro no fundo e deck na entrada. Serve como refúgio de fim de semana, escritório no jardim ou renda com aluguel por temporada.",
+      area: 21, quartos: 0, suites: 0, banheiros: 1, vagas: 0, pavimentos: "Térreo",
+      medidas: [3, 7], terreno: [8, 12], peDireito: "até 3,80 m",
+      prazos: { estrutura: 20, fechada: 45, chave: 75 },
+      plantas: [
+        { nome: "Térreo", w: 3, h: 7, comodos: [["Banheiro", 0, 0, 3, 1.6], ["Cozinha", 0, 1.6, 3, 2.2], ["Sala", 0, 3.8, 3, 2.2], ["Deck", 0, 6, 3, 1]] }
+      ]
+    },
+    {
       id: "chale-aurora", nome: "Chalé Aurora", tipo: "chale", tipoLabel: "Chalé", estilo: "A-frame",
       img: "projeto-chale-aframe", foco: "50% 40%", destaque: true,
       interior: "projeto-chale-aurora-interior",

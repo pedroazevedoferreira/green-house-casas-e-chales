@@ -20,7 +20,11 @@
      ========================================================= */
   var intro = document.getElementById("intro");
   if (intro && root.classList.contains("intro-on")) {
-    var acabou = false;
+    /* A sequência não roda num relógio fixo desde o carregamento:
+       1. o desenho só começa quando as fontes chegaram e a página já foi refeita com elas;
+       2. a cortina só sobe quando o desenho terminou e a foto do topo já está decodificada;
+       3. a entrada do topo começa junto com a cortina, seja qual for o tempo que isso levou. */
+    var acabou = false, subiu = false;
     var eventos = ["keydown", "pointerdown", "wheel", "touchstart"];
     var fim = function () {
       if (acabou) return;
@@ -29,22 +33,52 @@
       intro.remove();
       eventos.forEach(function (ev) { window.removeEventListener(ev, pular); });
     };
+    /* as animações do topo contam o atraso a partir de quando foram criadas (no carregamento);
+       aqui o atraso passa a valer a partir de agora */
+    var iniciarTopo = function (folga) {
+      var inicio = 0;
+      try {
+        var ref = $(".moldura-photo") || $(".hero h1");
+        var anim = ref && ref.getAnimations && ref.getAnimations()[0];
+        if (anim && anim.startTime !== null && document.timeline) inicio = (document.timeline.currentTime - anim.startTime) / 1000;
+      } catch (e) { /* sem a API: o topo aparece sem a entrada animada */ }
+      root.style.setProperty("--hero-start", Math.max(0, inicio + folga).toFixed(2) + "s");
+    };
+    var subir = function () {
+      if (subiu || acabou) return;
+      subiu = true;
+      iniciarTopo(0.2);
+      intro.classList.add("is-rising");
+    };
     var pular = function () {
       if (acabou || intro.classList.contains("is-leaving")) return;
+      subiu = true;
+      iniciarTopo(0.1);
       intro.classList.add("is-leaving");
-      try {
-        var h1 = $(".hero h1");
-        var anim = h1 && h1.getAnimations && h1.getAnimations()[0];
-        if (anim && anim.startTime !== null && document.timeline) {
-          var passou = (document.timeline.currentTime - anim.startTime) / 1000;
-          if (passou < 3.1) root.style.setProperty("--hero-start", Math.max(passou, 0).toFixed(2) + "s");
-        }
-      } catch (e) { /* mantém o tempo padrão */ }
-      setTimeout(fim, 400);
+      setTimeout(fim, 350);
     };
     intro.addEventListener("animationend", function (e) { if (e.target === intro) fim(); });
     eventos.forEach(function (ev) { window.addEventListener(ev, pular, { passive: true }); });
-    setTimeout(fim, 5500);
+
+    var ate = function (promessa, ms) {
+      return Promise.race([promessa.catch(function () {}), new Promise(function (ok) { setTimeout(ok, ms); })]);
+    };
+    var fotoTopo = $(".moldura-slide.is-active img");
+    var foto = fotoTopo && fotoTopo.decode ? fotoTopo.decode() : Promise.resolve();
+    /* quando as fontes do site chegam, o navegador refaz o layout da página inteira (no celular,
+       algumas centenas de ms). Se isso cair no meio do desenho, ele engasga: espera antes. */
+    var fontes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    ate(fontes, 1500).then(function () {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (acabou) return;
+          root.classList.add("intro-play");
+          var desenho = new Promise(function (ok) { setTimeout(ok, 2900); });
+          Promise.all([desenho, ate(foto, 4500)]).then(subir);
+        });
+      });
+    });
+    setTimeout(fim, 12000); // nunca prende a página
   }
 
   /* =========================================================
@@ -164,20 +198,24 @@
   /* =========================================================
      Cartões de projeto
      ========================================================= */
+  /* projeto ainda sem fotos: quadro com o símbolo da marca */
+  var FOTO_BREVE = '<svg viewBox="0 0 100 84" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 40V62M76 40V62" stroke-width="4.5"/><rect x="33" y="40" width="16" height="13" stroke-width="3.5"/><path d="M41 40V53M33 46.5H49" stroke-width="2.6"/><path d="M57 62V43H67V62" stroke-width="3.5"/><path d="M13 44L50 10L87 44" class="gh-roof" stroke-width="10" stroke-linecap="square" stroke-linejoin="miter"/><path d="M4 66C22 60 36 61 50 65S78 69 96 62" stroke-width="4.5"/><path d="M6 76C24 70 38 71 52 75S80 79 94 72" stroke-width="4.5"/></svg>';
   function img(nome, alt, foco, sizes, extra) {
+    if (!nome) return '<div class="foto-breve" role="img" aria-label="' + alt + ': fotos em breve">' + FOTO_BREVE + '<span>Fotos em breve</span></div>';
     return '<img src="assets/img/' + nome + '-800.webp" srcset="assets/img/' + nome + '-800.webp 800w, assets/img/' + nome + '-1600.webp 1600w" sizes="' + (sizes || "100vw") + '" width="800" height="450" loading="lazy" decoding="async" alt="' + alt + '" style="object-position:' + (foco || "50% 50%") + '"' + (extra || "") + ">";
   }
+  function quartosTxt(p) { return p.quartos ? '<b>' + p.quartos + '</b> ' + (p.quartos > 1 ? "quartos" : "quarto") : "Estúdio"; }
   function cartao(p, i) {
     var url = "projeto.html?id=" + p.id;
     return '<article class="project-card" data-reveal style="--d:' + ((i || 0) % 3 * 0.12) + 's">' +
       '<a class="project-link" href="' + url + '" aria-label="Ver o projeto ' + p.nome + '"></a>' +
       '<figure class="figure">' + img(p.img, p.alt, p.foco, "(max-width: 640px) 100vw, (max-width: 980px) 50vw, 380px") +
-        '<figcaption>Imagem ilustrativa</figcaption><span class="card-tag">' + p.tipoLabel + ' · ' + p.estilo + '</span></figure>' +
+        (p.img ? '<figcaption>Imagem ilustrativa</figcaption>' : '') + '<span class="card-tag">' + p.tipoLabel + ' · ' + p.estilo + '</span></figure>' +
       '<div class="project-body">' +
         '<h3>' + p.nome + '</h3><p class="project-frase">' + p.frase + '</p>' +
         '<ul class="facts">' +
           '<li>' + ICO.area + '<span><b>' + L.num(p.area) + '</b> m²</span></li>' +
-          '<li>' + ICO.quarto + '<span><b>' + p.quartos + '</b> ' + (p.quartos > 1 ? "quartos" : "quarto") + '</span></li>' +
+          '<li>' + ICO.quarto + '<span>' + quartosTxt(p) + '</span></li>' +
           '<li>' + ICO.banho + '<span><b>' + p.banheiros + '</b> ' + (p.banheiros > 1 ? "banheiros" : "banheiro") + '</span></li>' +
         '</ul>' +
         '<div class="price-row"><div><span class="price-label">Chave na Mão a partir de</span><span class="price-value">' + L.brl(L.preco(p, "chave")) + '</span>' +
@@ -197,7 +235,7 @@
   var grade = $("[data-projects-grid]");
   if (grade && L) {
     var precos = L.PROJETOS.map(function (p) { return L.preco(p, "chave"); });
-    var minP = Math.floor(Math.min.apply(null, precos) / 10000) * 10000, maxP = Math.ceil(Math.max.apply(null, precos) / 10000) * 10000;
+    var minP = Math.ceil(Math.min.apply(null, precos) / 10000) * 10000 /* no mínimo, ainda aparece o mais barato */, maxP = Math.ceil(Math.max.apply(null, precos) / 10000) * 10000;
     var F = { tipo: params.get("tipo") || "todos", quartos: 0, area: "todas", max: maxP, ordem: "destaque" };
     var faixa = $("#f-preco"), faixaOut = $("#f-preco-out"), ordem = $("#f-ordem"), cont = $("[data-results-count]"), vazio = $("[data-empty]");
     faixa.min = minP; faixa.max = maxP; faixa.step = 10000; faixa.value = maxP; faixaOut.textContent = L.brl(maxP);
@@ -321,7 +359,7 @@
           '<div class="product-title"><span class="eyebrow">' + p.tipoLabel + ' · ' + p.estilo + '</span><h1>' + p.nome + '</h1><p class="lead">' + p.frase + '</p>' +
             '<ul class="facts facts--lg">' +
               '<li>' + ICO.area + '<span><b>' + L.num(p.area) + '</b> m²</span></li>' +
-              '<li>' + ICO.quarto + '<span><b>' + p.quartos + '</b> ' + (p.quartos > 1 ? "quartos" : "quarto") + (p.suites ? " (" + p.suites + (p.suites > 1 ? " suítes" : " suíte") + ")" : "") + '</span></li>' +
+              '<li>' + ICO.quarto + '<span>' + quartosTxt(p) + (p.suites ? " (" + p.suites + (p.suites > 1 ? " suítes" : " suíte") + ")" : "") + '</span></li>' +
               '<li>' + ICO.banho + '<span><b>' + p.banheiros + '</b> ' + (p.banheiros > 1 ? "banheiros" : "banheiro") + '</span></li>' +
               '<li>' + ICO.vaga + '<span><b>' + p.vagas + '</b> ' + (p.vagas === 1 ? "vaga" : "vagas") + '</span></li>' +
             '</ul></div>' +
@@ -344,7 +382,7 @@
               '<dt>Terreno mínimo</dt><dd>' + L.num(p.terreno[0]) + ' × ' + L.num(p.terreno[1]) + ' m</dd>' +
               '<dt>Pé-direito</dt><dd>' + p.peDireito + '</dd>' +
               '<dt>Pavimentos</dt><dd>' + p.pavimentos + '</dd>' +
-              '<dt>Quartos / suítes</dt><dd>' + p.quartos + ' / ' + p.suites + '</dd>' +
+              '<dt>Quartos / suítes</dt><dd>' + (p.quartos ? p.quartos + ' / ' + p.suites : 'Estúdio (sala integrada)') + '</dd>' +
               '<dt>Banheiros</dt><dd>' + p.banheiros + '</dd>' +
               '<dt>Vagas</dt><dd>' + p.vagas + '</dd>' +
             '</dl>' +
@@ -382,8 +420,8 @@
     var mostrar = function (id) {
       $$(".tab", detalhe).forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.tab === id)); });
       var html;
-      if (id === "fachada") html = '<figure class="figure figure--stage">' + img(p.img, p.alt, p.foco, "(max-width: 960px) 100vw, 760px", ' loading="eager"') + '<figcaption>Fachada ilustrativa</figcaption></figure>';
-      else if (id === "interior") html = '<figure class="figure figure--stage">' + img(p.interior, "Interior ilustrativo do projeto " + p.nome, "50% 50%", "(max-width: 960px) 100vw, 760px", ' loading="eager"') + '<figcaption>Imagem ilustrativa gerada por IA; acabamentos e disposição podem variar.</figcaption></figure>';
+      if (id === "fachada") html = '<figure class="figure figure--stage">' + img(p.img, p.alt, p.foco, "(max-width: 960px) 100vw, 760px", ' loading="eager"') + (p.img ? '<figcaption>Fachada ilustrativa</figcaption>' : '') + '</figure>';
+      else if (id === "interior") html = '<figure class="figure figure--stage">' + img(p.interior, "Interior ilustrativo do projeto " + p.nome, "50% 50%", "(max-width: 960px) 100vw, 760px", ' loading="eager"') + (p.interior ? '<figcaption>Imagem ilustrativa gerada por IA; acabamentos e disposição podem variar.</figcaption>' : '') + '</figure>';
       else {
         var partes = id.split("-"), tipoPlanta = partes[0] === "planta3d" ? "3d" : "2d", andarIndex = +partes[1], planta = p.plantas[andarIndex], e3D = tipoPlanta === "3d";
         html = '<div class="plan-box"><h3 class="plan-title">' + (e3D ? "Planta 3D" : "Planta 2D") + (p.plantas.length > 1 ? " · " + planta.nome : "") + '</h3>' +
