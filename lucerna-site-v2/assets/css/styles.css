@@ -837,3 +837,8 @@ html { scrollbar-gutter: stable; }
 .foto-breve svg { width: min(34%, 150px); height: auto; }
 .project-card .foto-breve { aspect-ratio: 3 / 2; }
 .figure--stage .foto-breve { aspect-ratio: 16 / 10; }
+
+/* orçar a partir das tabelas e dos pacotes */
+.tbl-orcar { display: inline-block; margin-top: 6px; font-size: .85rem; font-weight: 700; color: var(--floresta); }
+.package--mini .btn { margin-top: 8px; justify-self: start; }
+.nao-achado { display: grid; gap: 18px; justify-items: start; max-width: 640px; }

@@ -227,3 +227,11 @@ html:not(.js) .moldura-ui { display: none; }
 @media (max-width: 700px) {
   .wall-band-grid { grid-template-columns: 1fr; padding-block: 44px; }
 }
+
+/* botões do topo: ver modelos e pedir orçamento */
+.moldura-acoes {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+  animation: hero-rise 1s cubic-bezier(.2, .7, .2, 1) calc(var(--hero-start) + .8s) both;
+}
+/* no celular a barra fixa de baixo já tem "Ver projetos" e "Orçamento": a casa fica maior */
+@media (max-width: 760px) { .moldura-acoes { display: none; } }

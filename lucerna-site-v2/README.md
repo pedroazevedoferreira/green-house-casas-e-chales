@@ -35,3 +35,13 @@ python -m http.server 8766
 - Versão final do logo (o símbolo em SVG foi redesenhado a partir do conceito em PNG).
 
 Todas as imagens são ilustrativas, geradas por IA, e estão identificadas como tal no site.
+
+## Ao mudar o catálogo
+
+Depois de editar `assets/js/produtos.js` (preço, nome, foto, novo projeto), rode:
+
+```bash
+python ferramentas/gerar_paginas.py
+```
+
+Ele recria as páginas `projeto-<id>.html` e as imagens de prévia em `assets/img/og/` (o que aparece ao compartilhar um link no WhatsApp). Precisa de Python com Pillow, Node e Edge ou Chrome. Ao trocar o endereço do site, ajuste `ENDERECO` no início do script.

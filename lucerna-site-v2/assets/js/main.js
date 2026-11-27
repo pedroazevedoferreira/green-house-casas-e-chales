@@ -133,7 +133,14 @@
   var ICO_WA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.6A9 9 0 1 1 8 19.6z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1-1.2 2 .8c-.3 1.4-1.3 2-2.5 1.9-2.8-.4-5.6-3.2-6-6-.1-1.2.5-2.2 1.9-2.5l.8 2z"/></svg>';
   var ctxProjeto = null; // projeto da página atual, quando houver
   function linkWhats(texto) { return "https://wa.me/" + WA + (texto ? "?text=" + encodeURIComponent(texto) : ""); }
-  function urlProjeto(p) { return new URL("projeto.html?id=" + p.id, location.href).href; }
+  function paginaProjeto(p) { return "projeto-" + p.id + ".html"; } // página própria: prévia no WhatsApp e no Google
+  function urlProjeto(p) { return new URL(paginaProjeto(p), location.href).href; }
+  function msgPacote(pk) { return "Olá, Green House! Quero um orçamento do pacote " + pk.nome + ". Pode me ajudar a escolher o projeto?"; }
+  /* link de orçamento: WhatsApp com mensagem pronta quando o número existe; senão, o formulário */
+  function linkOrcar(p, pk) {
+    if (WA) return 'href="' + linkWhats(p ? msgProjeto(p, pk) : msgPacote(pk)) + '" target="_blank" rel="noopener"';
+    return 'href="contato.html?' + (p ? "projeto=" + p.id + (pk ? "&" : "") : "") + (pk ? "pacote=" + pk.id : "") + '"';
+  }
   function linhaPacote(p, pk) { return "Pacote: " + pk.nome + ", a partir de " + L.brl(L.preco(p, pk.id)) + ", obra em cerca de " + p.prazos[pk.id] + " dias"; }
   function msgProjeto(p, pk) {
     var linhas = ["Olá, Green House! Tenho interesse no projeto " + p.nome + " (" + L.num(p.area) + " m²)."];
@@ -206,7 +213,7 @@
   }
   function quartosTxt(p) { return p.quartos ? '<b>' + p.quartos + '</b> ' + (p.quartos > 1 ? "quartos" : "quarto") : "Estúdio"; }
   function cartao(p, i) {
-    var url = "projeto.html?id=" + p.id;
+    var url = paginaProjeto(p);
     return '<article class="project-card" data-reveal style="--d:' + ((i || 0) % 3 * 0.12) + 's">' +
       '<a class="project-link" href="' + url + '" aria-label="Ver o projeto ' + p.nome + '"></a>' +
       '<figure class="figure">' + img(p.img, p.alt, p.foco, "(max-width: 640px) 100vw, (max-width: 980px) 50vw, 380px") +
@@ -337,8 +344,16 @@
   }
 
   var detalhe = $("[data-projeto]");
-  if (detalhe && L) {
-    var p = L.porId(params.get("id")) || L.PROJETOS[0];
+  var idPedido = params.get("id") || window.PROJETO_ID;
+  var pDetalhe = detalhe && L ? L.porId(idPedido) : null;
+  if (detalhe && L && !pDetalhe) {
+    document.title = "Projeto não encontrado | Green House Casas e Chalés";
+    detalhe.innerHTML = '<section class="section"><div class="container nao-achado"><h1>Projeto não encontrado</h1>' +
+      '<p class="lead">O endereço pode estar incompleto ou o projeto mudou de nome. Veja todos os modelos no catálogo.</p>' +
+      '<a class="btn btn-primary" href="projetos.html">Ver todos os modelos</a></div></section>';
+  }
+  if (detalhe && L && pDetalhe) {
+    var p = pDetalhe;
     ctxProjeto = p;
     document.title = p.nome + " | Green House Casas e Chalés";
     $$("[data-crumb-atual]").forEach(function (el) { el.textContent = p.nome; });
@@ -453,7 +468,7 @@
   var exemplo = $("[data-pacotes-exemplo]");
   if (exemplo && L) {
     exemplo.innerHTML = '<thead><tr><th scope="col">Projeto</th><th scope="col" class="c">Área</th>' + L.PACOTES.map(function (pk) { return '<th scope="col" class="c">' + pk.nome + '</th>'; }).join("") + '</tr></thead><tbody>' +
-      L.PROJETOS.map(function (p) { return '<tr><td><a href="projeto.html?id=' + p.id + '">' + p.nome + '</a></td><td class="c">' + L.num(p.area) + ' m²</td>' + L.PACOTES.map(function (pk) { return '<td class="c"><strong>' + L.brl(L.preco(p, pk.id)) + '</strong><br><span class="price-sub">' + p.prazos[pk.id] + ' dias</span></td>'; }).join("") + '</tr>'; }).join("") + '</tbody>';
+      L.PROJETOS.map(function (p) { return '<tr><td><a href="' + paginaProjeto(p) + '">' + p.nome + '</a></td><td class="c">' + L.num(p.area) + ' m²</td>' + L.PACOTES.map(function (pk) { return '<td class="c"><strong>' + L.brl(L.preco(p, pk.id)) + '</strong><br><span class="price-sub">' + p.prazos[pk.id] + ' dias</span><br><a class="tbl-orcar" ' + linkOrcar(p, pk) + ' aria-label="Orçar ' + p.nome + ', pacote ' + pk.nome + '">Orçar</a></td>'; }).join("") + '</tr>'; }).join("") + '</tbody>';
   }
   var resumo = $("[data-pacotes-resumo]");
   if (resumo && L) {
@@ -464,7 +479,8 @@
         (i === 2 ? '<span class="package-badge">Mais completo</span>' : "") +
         '<span class="package-step">Nível ' + (i + 1) + '</span><h3>' + pk.nome + '</h3><p>' + pk.resumo + '</p>' +
         '<div class="meter" aria-hidden="true"><span style="--w:' + Math.round(n / L.ITENS.length * 100) + '%"></span></div>' +
-        '<p class="price-sub">' + n + ' de ' + L.ITENS.length + ' itens · a partir de <strong>' + L.brl(L.preco(ref, pk.id)) + '</strong></p></article>';
+        '<p class="price-sub">' + n + ' de ' + L.ITENS.length + ' itens · a partir de <strong>' + L.brl(L.preco(ref, pk.id)) + '</strong></p>' +
+        '<a class="btn ' + (i === 2 ? "btn-gold" : "btn-outline") + '" ' + linkOrcar(null, pk) + '>Orçar ' + pk.nome + '</a></article>';
     }).join("");
   }
 
@@ -558,6 +574,10 @@
   }
   if (WA) {
     var msgPagina = ctxProjeto ? msgProjeto(ctxProjeto) : "Olá, Green House! Quero saber mais sobre as casas e chalés.";
+    document.querySelectorAll("[data-wa]").forEach(function (a) {
+      a.href = linkWhats(msgPagina); a.target = "_blank"; a.rel = "noopener";
+      a.innerHTML = ICO_WA + "Falar no WhatsApp";
+    });
     var barra = $(".mobile-bar .btn-primary");
     if (barra && !form) {
       barra.href = linkWhats(msgPagina); barra.target = "_blank"; barra.rel = "noopener";
